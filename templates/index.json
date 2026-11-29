@@ -27,7 +27,7 @@
         "button"
       ],
       "settings": {
-        "image_overlay_opacity": 45,
+        "image_overlay_opacity": 60,
         "image_height": "large",
         "desktop_content_position": "bottom-center",
         "show_text_box": false,
