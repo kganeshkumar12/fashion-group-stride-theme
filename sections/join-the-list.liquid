@@ -1,0 +1,194 @@
+{{ 'section-join-the-list.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #JoinTheList-{{ section.id }} {
+    --jtl-bg: {{ section.settings.background }};
+    --jtl-text: {{ section.settings.text_color }};
+    --jtl-subtext: {{ section.settings.subtext_color }};
+    --jtl-border: {{ section.settings.border_color }};
+    --jtl-button-text: {{ section.settings.button_icon_color }};
+    --jtl-pad-top: {{ section.settings.padding_top | times: 0.75 | round }}px;
+    --jtl-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round }}px;
+  }
+  @media screen and (min-width: 750px) {
+    #JoinTheList-{{ section.id }} {
+      --jtl-pad-top: {{ section.settings.padding_top }}px;
+      --jtl-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div id="JoinTheList-{{ section.id }}" class="join-the-list">
+  <div class="join-the-list__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="join-the-list__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <div class="join-the-list__text rte">{{ section.settings.text }}</div>
+    {%- endif -%}
+
+    {% form 'customer', id: 'JoinTheListForm', class: 'join-the-list__form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div class="join-the-list__field">
+        <label class="visually-hidden" for="JoinTheList-email-{{ section.id }}">
+          {{- 'newsletter.label' | t -}}
+        </label>
+        <input
+          id="JoinTheList-email-{{ section.id }}"
+          class="join-the-list__input"
+          type="email"
+          name="contact[email]"
+          value="{{ form.email }}"
+          placeholder="{{ 'newsletter.label' | t }}"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="off"
+          required
+          aria-required="true"
+          {% if form.errors %}
+            aria-invalid="true"
+            aria-describedby="JoinTheList-error-{{ section.id }}"
+          {% elsif form.posted_successfully? %}
+            aria-describedby="JoinTheList-success-{{ section.id }}"
+          {% endif %}
+        >
+        <button
+          type="submit"
+          class="join-the-list__button"
+          name="commit"
+          aria-label="{{ section.settings.button_label | escape }}"
+          title="{{ section.settings.button_label | escape }}"
+        >
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </button>
+      </div>
+
+      {%- if form.errors -%}
+        <p
+          class="join-the-list__message"
+          id="JoinTheList-error-{{ section.id }}"
+          role="alert"
+        >
+          {{- 'icon-error.svg' | inline_asset_content -}}
+          <span>
+            {{- form.errors.translated_fields.email | capitalize }}
+            {{ form.errors.messages.email -}}
+          </span>
+        </p>
+      {%- endif -%}
+
+      {%- if form.posted_successfully? -%}
+        <p
+          class="join-the-list__message join-the-list__message--success"
+          id="JoinTheList-success-{{ section.id }}"
+          role="status"
+          aria-live="polite"
+        >
+          {{- 'icon-success.svg' | inline_asset_content -}}
+          <span>{{ 'newsletter.success' | t }}</span>
+        </p>
+      {%- endif -%}
+    {% endform %}
+
+    {%- if section.settings.consent_text != blank -%}
+      <p class="join-the-list__consent">{{ section.settings.consent_text | escape }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Join the list",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Join the list"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Subheading",
+      "default": "<p>Be first to hear about new drops and get 10% off your first order.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label (screen readers)",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "consent_text",
+      "label": "Consent text",
+      "default": "By subscribing you agree to receive marketing emails. Unsubscribe at any time."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#3858E9"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading and message text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subheading and consent text",
+      "default": "#DCE2FD"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Input border",
+      "default": "#1F34A0"
+    },
+    {
+      "type": "color",
+      "id": "button_icon_color",
+      "label": "Button icon",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Join the list"
+    }
+  ]
+}
+{% endschema %}
